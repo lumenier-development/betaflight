@@ -74,6 +74,7 @@
 #include "io/piniobox.h"
 #include "io/serial.h"
 #include "io/transponder_ir.h"
+#include "io/uart_msg_display.h"
 #include "io/vtx_tramp.h" // Will be gone
 #include "io/rcdevice_cam.h"
 #include "io/usb_cdc_hid.h"
@@ -540,6 +541,10 @@ task_attribute_t task_attributes[TASK_COUNT] = {
     [TASK_DRONECAN] = DEFINE_TASK("DRONECAN", NULL, NULL, dronecanUpdate, TASK_PERIOD_HZ(50), TASK_PRIORITY_LOW),
 #endif
 
+#ifdef USE_UART_MSG_DISPLAY
+    [TASK_UART_MSG_DISPLAY] = DEFINE_TASK("UART_MSG_DISPLAY", NULL, NULL, uartMsgDisplayUpdate, TASK_PERIOD_HZ(100), TASK_PRIORITY_MEDIUM),
+#endif
+
 };
 
 task_t *getTask(unsigned taskId)
@@ -779,5 +784,9 @@ void tasksInit(void)
 
 #if ENABLE_DRONECAN
     setTaskEnabled(TASK_DRONECAN, dronecanIsInitialised());
+#endif
+
+#ifdef USE_UART_MSG_DISPLAY
+    setTaskEnabled(TASK_UART_MSG_DISPLAY, true);
 #endif
 }

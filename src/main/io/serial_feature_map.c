@@ -212,6 +212,11 @@ uint32_t serialSynthesizeFunctionMask(serialPortIdentifier_e identifier)
     if (osdConfig()->osd_custom_text_uart == identifier) {
         mask |= FUNCTION_OSD_CUSTOM_TEXT;
     }
+#ifdef USE_UART_MSG_DISPLAY
+    if (osdConfig()->uart_msg_uart == identifier) {
+        mask |= FUNCTION_UART_MSG_DISPLAY;
+    }
+#endif
 #endif
 #ifdef USE_TELEMETRY_PROVIDERS
     for (unsigned i = 0; i < MAX_TELEMETRY_PROVIDERS; i++) {
@@ -305,6 +310,11 @@ unsigned serialGetPortClaims(serialPortIdentifier_e identifier, serialPortClaim_
     if (osdConfig()->osd_custom_text_uart == identifier) {
         ADD_CLAIM("osd_custom_text", "osd_custom_text_uart", NULL, "osd_custom_text_baud", FUNCTION_OSD_CUSTOM_TEXT);
     }
+#ifdef USE_UART_MSG_DISPLAY
+    if (osdConfig()->uart_msg_uart == identifier) {
+        ADD_CLAIM("uart_msg", "uart_msg_uart", NULL, NULL, FUNCTION_UART_MSG_DISPLAY);
+    }
+#endif
 #endif
 #ifdef USE_TELEMETRY_PROVIDERS
     static const char * const telemetryClaimNames[] = { "telemetry_1", "telemetry_2", "telemetry_3" };
@@ -393,6 +403,11 @@ static void clearClaimsOnPort(serialPortIdentifier_e identifier, bool keepMsp)
     if (osdConfig()->osd_custom_text_uart == identifier) {
         osdConfigMutable()->osd_custom_text_uart = SERIAL_PORT_NONE;
     }
+#ifdef USE_UART_MSG_DISPLAY
+    if (osdConfig()->uart_msg_uart == identifier) {
+        osdConfigMutable()->uart_msg_uart = SERIAL_PORT_NONE;
+    }
+#endif
 #endif
 #ifdef USE_TELEMETRY_PROVIDERS
     for (unsigned i = 0; i < MAX_TELEMETRY_PROVIDERS; i++) {
@@ -658,6 +673,11 @@ bool serialApplyFunctionMask(serialPortIdentifier_e identifier, uint32_t mask)
     if (mask & FUNCTION_OSD_CUSTOM_TEXT) {
         osdConfigMutable()->osd_custom_text_uart = identifier;
     }
+#ifdef USE_UART_MSG_DISPLAY
+    if (mask & FUNCTION_UART_MSG_DISPLAY) {
+        osdConfigMutable()->uart_msg_uart = identifier;
+    }
+#endif
 #ifdef USE_MSP_DISPLAYPORT
     // The legacy VTX_MSP bit is how pre-2026.12 configs said "goggles drawing
     // the OSD over MSP are on this port" (DJI, HDZero, Walksnail).  Builds

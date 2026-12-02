@@ -128,6 +128,7 @@
 #include "io/rcdevice_cam.h"
 #include "io/serial.h"
 #include "io/transponder_ir.h"
+#include "io/uart_msg_display.h"
 #include "io/vtx.h"
 #include "io/vtx_control.h"
 #include "io/vtx_msp.h"
@@ -916,6 +917,10 @@ void initPhase3(void)
 
 #ifdef USE_GIMBAL
     gimbalInit();
+#endif
+
+#ifdef USE_UART_MSG_DISPLAY
+    uartMsgDisplayInit();
 #endif
 
     batteryInit(); // always needs doing, regardless of features.

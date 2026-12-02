@@ -194,6 +194,9 @@ const OSD_Entry menuOsdActiveElemsEntries[] =
 #if ENABLE_OSD_CUSTOM_TEXT
     {"SERIAL TEXT",        OME_VISIBLE | DYNAMIC, NULL, &osdConfig_item_pos[OSD_CUSTOM_SERIAL_TEXT]},
 #endif
+#ifdef USE_UART_MSG_DISPLAY
+    {"UART MSG",           OME_VISIBLE | DYNAMIC, NULL, &osdConfig_item_pos[OSD_UART_MSG]},
+#endif
     {"BACK",               OME_Back,    NULL, NULL},
     {NULL,                 OME_END,     NULL, NULL}
 };

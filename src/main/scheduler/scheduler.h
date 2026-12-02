@@ -210,6 +210,9 @@ typedef enum {
 #if ENABLE_DRONECAN
     TASK_DRONECAN,
 #endif
+#ifdef USE_UART_MSG_DISPLAY
+    TASK_UART_MSG_DISPLAY,
+#endif
 
     /* Count of real tasks */
     TASK_COUNT,

@@ -404,6 +404,7 @@
 
 #define USE_SERIAL_4WAY_BLHELI_BOOTLOADER
 #define USE_RCDEVICE
+#define USE_UART_MSG_DISPLAY
 
 #define USE_GYRO_LPF2
 #define USE_DYN_LPF
@@ -638,6 +639,11 @@
 #endif
 
 /* ENABLE CATCH ALLS HERE */
+
+// The UART message display is drawn by, and configured through, the OSD.
+#if defined(USE_UART_MSG_DISPLAY) && !defined(USE_OSD)
+#undef USE_UART_MSG_DISPLAY
+#endif
 
 #if defined(USE_OSD_CUSTOM_TEXT) && !defined(ENABLE_OSD_CUSTOM_TEXT)
 #define ENABLE_OSD_CUSTOM_TEXT 1

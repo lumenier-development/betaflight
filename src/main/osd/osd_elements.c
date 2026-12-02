@@ -167,6 +167,7 @@
 #include "flight/pos_hold.h"
 
 #include "io/gps.h"
+#include "io/uart_msg_display.h"
 #include "io/vtx.h"
 
 #include "osd/osd.h"
@@ -749,6 +750,14 @@ static void osdElementLidarDist(osdElementParms_t *element)
 
         tfp_sprintf(element->buff, "RF:---");
     }
+}
+#endif
+
+#ifdef USE_UART_MSG_DISPLAY
+static void osdElementUartMsg(osdElementParms_t *element)
+{
+    strncpy(element->buff, uartMsgDisplayGetMessage(), OSD_ELEMENT_BUFFER_LENGTH - 1);
+    element->buff[OSD_ELEMENT_BUFFER_LENGTH - 1] = '\0';
 }
 #endif
 
@@ -2223,6 +2232,9 @@ static const uint8_t osdElementDisplayOrder[] = {
 #if ENABLE_OSD_CUSTOM_TEXT
     OSD_CUSTOM_SERIAL_TEXT,
 #endif
+#ifdef USE_UART_MSG_DISPLAY
+    OSD_UART_MSG,
+#endif
 };
 
 // Define the mapping between the OSD element id and the function to draw it
@@ -2389,6 +2401,9 @@ const osdElementDrawFn osdElementDrawFunction[OSD_ITEM_COUNT] = {
 #endif
 #if ENABLE_OSD_CUSTOM_TEXT
     [OSD_CUSTOM_SERIAL_TEXT]      = osdElementCustomSerialText,
+#endif
+#ifdef USE_UART_MSG_DISPLAY
+    [OSD_UART_MSG]                = osdElementUartMsg,
 #endif
 #ifdef USE_PITOT
     [OSD_AIRSPEED]                = osdElementAirspeed,

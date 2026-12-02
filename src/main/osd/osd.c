@@ -461,6 +461,7 @@ void pgResetFn_osdConfig(osdConfig_t *osdConfig)
 #endif
     osdConfig->osd_custom_text_uart = SERIAL_PORT_NONE;
     osdConfig->osd_custom_text_baud = BAUD_115200;
+    osdConfig->uart_msg_uart = SERIAL_PORT_NONE;
 }
 
 void pgResetFn_osdElementConfig(osdElementConfig_t *osdElementConfig)

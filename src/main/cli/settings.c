@@ -1844,6 +1844,10 @@ const clivalue_t valueTable[] = {
     { "osd_custom_text_uart",       VAR_INT8   | MASTER_VALUE | MODE_LOOKUP_IDENTIFIER, .config.identifier = { IDENTIFIER_LOOKUP_SERIAL_PORT }, PG_OSD_CONFIG, offsetof(osdConfig_t, osd_custom_text_uart) },
     { "osd_custom_text_baud",       VAR_UINT8  | MASTER_VALUE | MODE_LOOKUP, .config.lookup = { TABLE_BAUD_RATE }, PG_OSD_CONFIG, offsetof(osdConfig_t, osd_custom_text_baud) },
 #endif //ENABLE_OSD_CUSTOM_TEXT
+#ifdef USE_UART_MSG_DISPLAY
+    { "osd_uart_msg_pos",           VAR_UINT16  | MASTER_VALUE, .config.minmaxUnsigned = { 0, OSD_POSCFG_MAX }, PG_OSD_ELEMENT_CONFIG, offsetof(osdElementConfig_t, item_pos[OSD_UART_MSG]) },
+    { "uart_msg_uart",              VAR_INT8   | MASTER_VALUE | MODE_LOOKUP_IDENTIFIER, .config.identifier = { IDENTIFIER_LOOKUP_SERIAL_PORT }, PG_OSD_CONFIG, offsetof(osdConfig_t, uart_msg_uart) },
+#endif //USE_UART_MSG_DISPLAY
 #if defined(USE_GPS) && ENABLE_FLIGHT_PLAN
     { "osd_wp_number_pos",          VAR_UINT16  | MASTER_VALUE, .config.minmaxUnsigned = { 0, OSD_POSCFG_MAX }, PG_OSD_ELEMENT_CONFIG, offsetof(osdElementConfig_t, item_pos[OSD_WP_NUMBER]) },
     { "osd_wp_current_lat_pos",     VAR_UINT16  | MASTER_VALUE, .config.minmaxUnsigned = { 0, OSD_POSCFG_MAX }, PG_OSD_ELEMENT_CONFIG, offsetof(osdElementConfig_t, item_pos[OSD_WP_CURRENT_LAT]) },
