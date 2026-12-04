@@ -28,16 +28,14 @@
 
 #include "common/time.h"
 
-#include "drivers/time.h"
-
 #include "io/serial.h"
 #include "io/uart_msg_display.h"
 
 #include "osd/osd.h"
 
-// If a full second passes without a completed message, the displayed
-// message is considered stale and "NO PAYLOAD" is shown instead.
-#define UART_MSG_DISPLAY_TIMEOUT_US 1000000
+// The payload sends one message each second. If two seconds pass without a
+// completed message, the payload is considered absent and "NO PAYLOAD" is shown.
+#define UART_MSG_DISPLAY_TIMEOUT_US 2000000
 
 static serialPort_t *uartMsgDisplayPort = NULL;
 
@@ -48,10 +46,10 @@ static uint8_t rxMessageIndex = 0;
 // Last completed message, read by the OSD element.
 static char uartMsgDisplayMessage[UART_MSG_DISPLAY_BUFFER_SIZE];
 
-// 0 until the first byte is ever received.
-static timeUs_t uartMsgDisplayLastActivityUs = 0;
-// 0 until the first message is ever completed.
+// Time of the last completed message. Valid only while uartMsgDisplayPayloadPresent is true.
 static timeUs_t uartMsgDisplayLastMessageUs = 0;
+// False until the first message is completed, and again after the timeout.
+static bool uartMsgDisplayPayloadPresent = false;
 
 void uartMsgDisplayInit(void)
 {
@@ -72,7 +70,6 @@ void uartMsgDisplayUpdate(timeUs_t currentTimeUs)
 
     while (serialRxBytesWaiting(uartMsgDisplayPort)) {
         const uint8_t c = serialRead(uartMsgDisplayPort);
-        uartMsgDisplayLastActivityUs = currentTimeUs;
 
         if (c == '\0') {
             if (rxMessageIndex > 0) {
@@ -80,6 +77,7 @@ void uartMsgDisplayUpdate(timeUs_t currentTimeUs)
                 strcpy(uartMsgDisplayMessage, rxMessageBuffer);
                 rxMessageIndex = 0;
                 uartMsgDisplayLastMessageUs = currentTimeUs;
+                uartMsgDisplayPayloadPresent = true;
             }
             continue;
         }
@@ -88,21 +86,19 @@ void uartMsgDisplayUpdate(timeUs_t currentTimeUs)
             rxMessageBuffer[rxMessageIndex++] = (char)c;
         }
     }
+
+    // Do the timeout check here, on each task run, and keep the result.
+    // The microsecond timer wraps, so a comparison made a long time after
+    // the last message would give an incorrect result.
+    if (uartMsgDisplayPayloadPresent && cmpTimeUs(currentTimeUs, uartMsgDisplayLastMessageUs) > UART_MSG_DISPLAY_TIMEOUT_US) {
+        uartMsgDisplayPayloadPresent = false;
+    }
 }
 
 const char *uartMsgDisplayGetMessage(void)
 {
-    // No UART communications seen yet: leave the element blank.
-    if (uartMsgDisplayLastActivityUs == 0) {
-        return uartMsgDisplayMessage;
-    }
-
-    const timeUs_t referenceTimeUs = uartMsgDisplayLastMessageUs ? uartMsgDisplayLastMessageUs : uartMsgDisplayLastActivityUs;
-    if (cmpTimeUs(micros(), referenceTimeUs) > UART_MSG_DISPLAY_TIMEOUT_US) {
-        return "NO PAYLOAD";
-    }
-
-    return uartMsgDisplayMessage;
+    // Also the result when no port is configured or no message has arrived since boot.
+    return uartMsgDisplayPayloadPresent ? uartMsgDisplayMessage : "NO PAYLOAD";
 }
 
 #endif
